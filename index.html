@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Red De Aprendizaje</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <!-- Barra superior de Diseño Inclusivo (Idioma, Tamaño de texto, Lectura) -->
+  <div class="inclusive-bar" role="region" aria-label="Herramientas de accesibilidad">
+    <div class="inclusive-group">
+      <label for="lang-select" data-i18n="langLabel">Idioma:</label>
+      <select id="lang-select" aria-label="Cambiar idioma">
+        <option value="es">Español</option>
+        <option value="en">English</option>
+        <option value="pt">Português</option>
+      </select>
+    </div>
+
+    <div class="inclusive-group">
+      <span data-i18n="textSizeLabel">Texto:</span>
+      <button type="button" class="btn-mini" onclick="changeFontSize(-2)" title="Reducir texto">A-</button>
+      <button type="button" class="btn-mini" onclick="resetFontSize()" title="Tamaño normal">A</button>
+      <button type="button" class="btn-mini" onclick="changeFontSize(2)" title="Aumentar texto">A+</button>
+    </div>
+
+    <div class="inclusive-group">
+      <button type="button" class="btn-mini" onclick="stopSpeech()" data-i18n="stopAudio">Detener audio</button>
+    </div>
+  </div>
+
+  <!-- Contenedor de notificaciones flotantes (Usabilidad: errores y acciones) -->
+  <div id="toast-container" aria-live="polite"></div>
+
+  <!-- PANTALLA INICIAL: Selección de Interfaz -->
+  <main id="screen-landing" class="landing-screen">
+    <div class="landing-card">
+      <div class="brand-badge">60 · 30 · 10</div>
+      <h1>Red De Aprendizaje</h1>
+      <p class="landing-subtitle" data-i18n="landingSubtitle">
+        Selecciona tu perfil para ingresar a una experiencia simple, accesible y personalizada.
+      </p>
+
+      <div class="role-grid">
+        <button class="role-card" onclick="enterRole('alumno')">
+          <span class="role-icon">🎓</span>
+          <h2 data-i18n="roleAlumno">Alumnos</h2>
+          <p data-i18n="descAlumno">Cursos, avances, visor de PDF lateral con IA y control de privacidad.</p>
+        </button>
+
+        <button class="role-card" onclick="enterRole('practicante')">
+          <span class="role-icon">💼</span>
+          <h2 data-i18n="rolePracticante">Practicantes</h2>
+          <p data-i18n="descPracticante">Perfil técnico, cursos recomendados según tus horas y ejemplos prácticos.</p>
+        </button>
+
+        <button class="role-card" onclick="enterRole('curioso')">
+          <span class="role-icon">🔎</span>
+          <h2 data-i18n="roleCurioso">Personas Curiosas</h2>
+          <p data-i18n="descCurioso">Explora temas libres, enlaces de YouTube, alertas e IA para dudas.</p>
+        </button>
+      </div>
+    </div>
+  </main>
+
+  <!-- CONTENEDOR PRINCIPAL DE LAS 3 INTERFACES -->
+  <div id="app-shell" class="hidden">
+
+    <!-- Cabecera común a las 3 interfaces -->
+    <header class="app-header">
+      <div class="header-left">
+        <button id="profile-btn" class="profile-circle" onclick="handleProfileClick()" title="Perfil de usuario">
+          <span id="profile-initials">AL</span>
+        </button>
+        <div class="header-divider" aria-hidden="true"></div>
+        <span id="current-role-badge" class="role-tag">Alumno</span>
+      </div>
+
+      <div class="header-center">
+        <h1 class="app-title">Red De Aprendizaje</h1>
+      </div>
+
+      <div class="header-right">
+        <!-- Botón de notificaciones (visible en Persona Curiosa) -->
+        <div id="notif-wrapper" class="notif-wrapper hidden">
+          <button class="icon-btn" onclick="toggleNotifications()" aria-label="Notificaciones">
+            🔔 <span id="notif-count" class="badge">3</span>
+          </button>
+          <div id="notif-dropdown" class="dropdown-panel hidden">
+            <h3 data-i18n="notifTitle">Notificaciones y Cambios</h3>
+            <ul id="notif-list"></ul>
+          </div>
+        </div>
+
+        <button class="btn-outline" onclick="goHome()" data-i18n="changeRole">Cambiar rol</button>
+      </div>
+    </header>
+
+    <!-- Barra de Diseño de Interacción: Búsqueda por texto o voz -->
+    <section class="search-bar-section">
+      <div class="search-box">
+        <input
+          type="text"
+          id="global-search"
+          placeholder="Buscar cursos o temas..."
+          oninput="handleSearchInput()"
+        />
+        <button type="button" class="btn-celeste" onclick="startVoiceSearch()" title="Búsqueda por voz">
+          🎤 <span data-i18n="voiceSearch">Voz</span>
+        </button>
+        <button type="button" class="btn-gray" onclick="clearSearch()" data-i18n="clearBtn">Limpiar</button>
+      </div>
+      <small class="respect-note" data-i18n="respectNote">
+        Interacción respetuosa activa: elige buscar escribiendo o usando tu voz.
+      </small>
+    </section>
+
+    <!-- Área de trabajo principal (permite dividir 70% / 30% cuando se abre el PDF en Alumno) -->
+    <div id="workspace" class="workspace">
+      <main id="main-content" class="main-content">
+
+        <!-- ================= INTERFAZ 1: ALUMNOS ================= -->
+        <section id="view-alumno" class="role-view hidden">
+          <div class="section-header">
+            <h2 data-i18n="myCourses">Mis Cursos</h2>
+            <p class="muted" data-i18n="alumnoHint">Gestiona tus avances, descarga o lee el PDF en pantalla con ayuda de la IA.</p>
+          </div>
+          <div id="alumno-courses-grid" class="cards-grid"></div>
+        </section>
+
+        <!-- ================= INTERFAZ 2: PRACTICANTES ================= -->
+        <section id="view-practicante" class="role-view hidden">
+
+          <!-- Sub-pantalla Principal del Practicante -->
+          <div id="practicante-home">
+            <div class="section-header row-between">
+              <div>
+                <h2 data-i18n="continueLearning">Continuar</h2>
+                <p class="muted" data-i18n="pracHint">Cursos en los que ya estás inscrito.</p>
+              </div>
+              <button class="btn-celeste" onclick="togglePracticanteProfile(true)" data-i18n="editProfileBtn">
+                Configurar mi Perfil
+              </button>
+            </div>
+
+            <!-- Cuadros pequeños de Continuar -->
+            <div id="prac-continue-grid" class="continue-grid"></div>
+
+            <hr class="section-line" />
+
+            <!-- Recomendaciones a su nivel -->
+            <div class="section-header">
+              <h2 data-i18n="recommendedTitle">Recomendaciones a tu nivel</h2>
+              <p id="prac-filter-summary" class="muted"></p>
+            </div>
+            <div id="prac-recommended-grid" class="cards-grid"></div>
+          </div>
+
+          <!-- Sub-pantalla de Perfil del Practicante (Dividida en 2: Izquierda Conocimientos / Derecha Info Personal) -->
+          <div id="practicante-perfil" class="hidden">
+            <div class="section-header row-between">
+              <h2 data-i18n="profileScreenTitle">Perfil del Practicante</h2>
+              <button class="btn-gray" onclick="togglePracticanteProfile(false)" data-i18n="backToCourses">
+                ← Volver a cursos
+              </button>
+            </div>
+
+            <form id="prac-profile-form" class="profile-split" onsubmit="savePracticanteProfile(event)">
+              <!-- Columna Izquierda: Conocimientos, Dominios y Horas -->
+              <div class="profile-col">
+                <h3 data-i18n="knowledgeCol">Conocimientos y Estudio</h3>
+
+                <label for="prac-level" data-i18n="knowledgeLevel">Nivel de conocimientos:</label>
+                <select id="prac-level">
+                  <option value="basico">Básico (Principiante)</option>
+                  <option value="intermedio" selected>Intermedio (Practicante)</option>
+                  <option value="avanzado">Avanzado (Especialista)</option>
+                </select>
+
+                <label data-i18n="domainsLabel">Dominios de tema:</label>
+                <div class="checkbox-group">
+                  <label><input type="checkbox" name="domain" value="web" checked /> Desarrollo Web</label>
+                  <label><input type="checkbox" name="domain" value="datos" checked /> Bases de Datos</label>
+                  <label><input type="checkbox" name="domain" value="ux" /> Diseño UX / UI</label>
+                  <label><input type="checkbox" name="domain" value="redes" /> Redes y Seguridad</label>
+                </div>
+
+                <label for="prac-hours" data-i18n="studyHours">Horas disponibles de estudio por semana:</label>
+                <input type="number" id="prac-hours" min="1" max="40" value="6" required />
+              </div>
+
+              <!-- Columna Derecha: Información Personal -->
+              <div class="profile-col">
+                <h3 data-i18n="personalInfoCol">Información Personal</h3>
+
+                <label for="prac-name" data-i18n="fullName">Nombre completo:</label>
+                <input type="text" id="prac-name" value="Carlos Mendoza" required />
+
+                <label for="prac-email" data-i18n="emailLabel">Correo electrónico:</label>
+                <input type="email" id="prac-email" value="carlos.practicante@universidad.edu" required />
+
+                <label for="prac-career" data-i18n="careerLabel">Carrera / Especialidad:</label>
+                <input type="text" id="prac-career" value="Ingeniería de Software" required />
+
+                <button type="submit" class="btn-celeste full-width" data-i18n="saveProfileBtn">
+                  Guardar perfil y actualizar recomendaciones
+                </button>
+              </div>
+            </form>
+          </div>
+        </section>
+
+        <!-- ================= INTERFAZ 3: PERSONA CURIOSA ================= -->
+        <section id="view-curioso" class="role-view hidden">
+          <div class="section-header">
+            <h2 data-i18n="exploreCourses">Explora Cursos Libres</h2>
+            <p class="muted" data-i18n="curiosoHint">Descubre temas interesantes, revisa videos en YouTube y consulta a nuestra IA.</p>
+          </div>
+
+          <div id="curioso-courses-grid" class="cards-grid"></div>
+
+          <!-- IA debajo de los cursos para consultar dudas -->
+          <section class="curioso-ai-box">
+            <h3>🤖 <span data-i18n="curiosoAiTitle">Asistente IA de Dudas sobre Cursos</span></h3>
+            <div id="curioso-ai-messages" class="ai-messages">
+              <div class="ai-msg bot" data-i18n="curiosoAiWelcome">
+                ¡Hola! Soy la IA de Red De Aprendizaje. Pregúntame sobre duración, requisitos o temas de cualquier curso.
+              </div>
+            </div>
+            <div class="ai-input-row">
+              <input type="text" id="curioso-ai-input" placeholder="Ej: ¿Qué curso me recomiendas para empezar?" />
+              <button class="btn-celeste" onclick="askCuriosoAI()" data-i18n="askBtn">Consultar</button>
+            </div>
+          </section>
+        </section>
+
+      </main>
+
+      <!-- VISOR LATERAL DE PDF (OCUPA EL 30% A LA DERECHA EN ALUMNO) -->
+      <aside id="pdf-panel" class="pdf-panel hidden" aria-label="Visor de PDF">
+        <div class="pdf-header">
+          <h3 id="pdf-title">Documento PDF</h3>
+          <button class="btn-mini" onclick="closePdfViewer()" title="Cerrar visor">✕</button>
+        </div>
+
+        <div class="pdf-actions-bar">
+          <button class="btn-celeste btn-sm" onclick="listenCurrentPdf()">🔊 <span data-i18n="listenBtn">Escuchar</span></button>
+          <button class="btn-gray btn-sm" onclick="downloadCurrentPdf()">⬇ <span data-i18n="downloadBtn">Descargar PDF</span></button>
+        </div>
+
+        <div class="pdf-body">
+          <p class="pdf-topic-label"><strong data-i18n="topicLabel">Tema:</strong> <span id="pdf-topic"></span></p>
+          <div id="pdf-content" class="pdf-text"></div>
+        </div>
+
+        <!-- IA integrada dentro del PDF -->
+        <div class="pdf-ai-box">
+          <h4>🤖 <span data-i18n="pdfAiTitle">IA del Documento</span></h4>
+          <div class="pdf-ai-quick">
+            <button class="btn-outline btn-sm" onclick="runPdfAI('resumen')" data-i18n="aiSummaryBtn">Resumir PDF</button>
+            <button class="btn-outline btn-sm" onclick="runPdfAI('preguntas')" data-i18n="aiQuestionsBtn">Preguntas clave</button>
+          </div>
+          <div class="ai-input-row">
+            <input type="text" id="pdf-ai-input" placeholder="Pregunta sobre este PDF..." />
+            <button class="btn-celeste btn-sm" onclick="runPdfAI('custom')">→</button>
+          </div>
+          <div id="pdf-ai-output" class="pdf-ai-output"></div>
+        </div>
+      </aside>
+    </div>
+
+    <!-- REGISTRO INFERIOR DE ACCIONES DEL USUARIO (Fuera del PDF y de los cuadros de curso) -->
+    <footer class="activity-footer">
+      <div class="activity-header">
+        <strong data-i18n="activityLogTitle">Registro de acciones y avisos del sistema</strong>
+        <button class="btn-mini" onclick="clearActivityLog()" data-i18n="clearLog">Limpiar historial</button>
+      </div>
+      <ul id="activity-log-list" class="activity-list"></ul>
+    </footer>
+  </div>
+
+  <!-- MODAL DE EJEMPLOS (PDFs y Videos Reseñas para Practicante) -->
+  <div id="modal-ejemplos" class="modal-overlay hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="modal-ejemplos-title">Ejemplos del curso</h3>
+        <button class="btn-mini" onclick="closeEjemplosModal()">✕</button>
+      </div>
+      <div id="modal-ejemplos-body" class="modal-body"></div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
