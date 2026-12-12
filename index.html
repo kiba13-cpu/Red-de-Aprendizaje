@@ -1,248 +1,296 @@
-<!DOCTYPE html>
+    <!DOCTYPE html>
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Conecta Empleo - Plataforma Inclusiva de Empleabilidad</title>
+  <title>Red De Aprendizaje</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <!-- Barra superior institucional (30% Azul Marino) -->
-  <header class="navbar">
-    <div class="brand">
-      <span class="logo-badge">CE</span>
-      <div>
-        <h1>Conecta Empleo</h1>
-        <p class="subtitle">Desarrollo profesional accesible e inteligente</p>
-      </div>
+
+  <!-- Barra superior de Diseño Inclusivo (Idioma, Tamaño de texto, Lectura) -->
+  <div class="inclusive-bar" role="region" aria-label="Herramientas de accesibilidad">
+    <div class="inclusive-group">
+      <label for="lang-select" data-i18n="langLabel">Idioma:</label>
+      <select id="lang-select" aria-label="Cambiar idioma">
+        <option value="es">Español</option>
+        <option value="en">English</option>
+        <option value="pt">Português</option>
+      </select>
     </div>
 
-    <!-- Navegación entre las 3 interfaces de segmentos -->
-    <nav class="segment-tabs" aria-label="Selección de perfil de usuario">
-      <button class="tab-btn active" data-target="seg1">1. Estudiantes / Egresados</button>
-      <button class="tab-btn" data-target="seg2">2. Profesionales</button>
-      <button class="tab-btn" data-target="seg3">3. Reconversión / Accesible</button>
-    </nav>
-  </header>
+    <div class="inclusive-group">
+      <span data-i18n="textSizeLabel">Texto:</span>
+      <button type="button" class="btn-mini" onclick="changeFontSize(-2)" title="Reducir texto">A-</button>
+      <button type="button" class="btn-mini" onclick="resetFontSize()" title="Tamaño normal">A</button>
+      <button type="button" class="btn-mini" onclick="changeFontSize(2)" title="Aumentar texto">A+</button>
+    </div>
 
-  <main class="container">
-    <!-- ==================== PANTALLA 1: ESTUDIANTES Y RECIÉN EGRESADOS ==================== -->
-    <section id="seg1" class="view active" aria-labelledby="title-seg1">
-      <div class="view-header">
-        <div>
-          <span class="tag-segment">Segmento 1 · Búsqueda Ágil y Ruta Formativa</span>
-          <h2 id="title-seg1">Oportunidades ajustadas a tu perfil académico</h2>
-        </div>
-        <!-- Tracking en vivo: Visibilidad del estado del sistema -->
-        <div class="tracker-box">
-          <span class="tracker-title">Última postulación: Practicante UX/UI</span>
-          <div class="tracker-steps">
-            <span class="step done">✓ CV Recibido (10:15)</span>
-            <span class="step current">● En revisión</span>
-            <span class="step">Entrevista</span>
-          </div>
-        </div>
+    <div class="inclusive-group">
+      <button type="button" class="btn-mini" onclick="stopSpeech()" data-i18n="stopAudio">Detener audio</button>
+    </div>
+  </div>
+
+  <!-- Contenedor de notificaciones flotantes (Usabilidad: errores y acciones) -->
+  <div id="toast-container" aria-live="polite"></div>
+
+  <!-- PANTALLA INICIAL: Selección de Interfaz -->
+  <main id="screen-landing" class="landing-screen">
+    <div class="landing-card">
+      <div class="brand-badge">60 · 30 · 10</div>
+      <h1>Red De Aprendizaje</h1>
+      <p class="landing-subtitle" data-i18n="landingSubtitle">
+        Selecciona tu perfil para ingresar a una experiencia simple, accesible y personalizada.
+      </p>
+
+      <div class="role-grid">
+        <button class="role-card" onclick="enterRole('alumno')">
+          <span class="role-icon">🎓</span>
+          <h2 data-i18n="roleAlumno">Alumnos</h2>
+          <p data-i18n="descAlumno">Cursos, avances, visor de PDF lateral con IA y control de privacidad.</p>
+        </button>
+
+        <button class="role-card" onclick="enterRole('practicante')">
+          <span class="role-icon">💼</span>
+          <h2 data-i18n="rolePracticante">Practicantes</h2>
+          <p data-i18n="descPracticante">Perfil técnico, cursos recomendados según tus horas y ejemplos prácticos.</p>
+        </button>
+
+        <button class="role-card" onclick="enterRole('curioso')">
+          <span class="role-icon">🔎</span>
+          <h2 data-i18n="roleCurioso">Personas Curiosas</h2>
+          <p data-i18n="descCurioso">Explora temas libres, enlaces de YouTube, alertas e IA para dudas.</p>
+        </button>
       </div>
-
-      <!-- Filtros rápidos -->
-      <div class="filter-bar">
-        <button class="chip active" onclick="filtrarSeg1('todos', this)">Todos</button>
-        <button class="chip" onclick="filtrarSeg1('cumple', this)">✓ Cumplo 100% requisitos</button>
-        <button class="chip" onclick="filtrarSeg1('remoto', this)">Modalidad Remota</button>
-      </div>
-
-      <div class="grid-2">
-        <!-- Lista de ofertas -->
-        <div class="card-list" id="lista-ofertas-seg1">
-          <article class="card job-card" data-tag="cumple remoto">
-            <div class="card-top">
-              <span class="badge-ok">✓ Cumples 4/4 requisitos</span>
-              <span class="badge-deadline">⏰ Cierra en 2 días</span>
-            </div>
-            <h3>Practicante de Desarrollo Web Frontend</h3>
-            <p class="meta">TechPeru S.A. · Remoto · S/ 1,400</p>
-            <p class="desc">Requisitos: Estudiante de últimos ciclos de Ingeniería, HTML/CSS básico.</p>
-            <div class="card-actions">
-              <button class="btn-accent" onclick="postularRapido(this, 'Practicante Web Frontend')">Postular en 1 toque</button>
-              <button class="btn-outline" onclick="guardarAlerta(this)">Guardar alerta</button>
-            </div>
-          </article>
-
-          <article class="card job-card" data-tag="remoto">
-            <div class="card-top">
-              <span class="badge-warn">⚠ Falta 1 requisito: Excel Avanzado</span>
-              <span class="badge-deadline">⏰ Cierra en 5 días</span>
-            </div>
-            <h3>Asistente de Analítica de Datos</h3>
-            <p class="meta">InnovaData · Híbrido (Lima) · S/ 1,800</p>
-            <p class="desc">Requisitos: Egresado o estudiante 9no ciclo, SQL básico, Excel Avanzado.</p>
-            <div class="card-actions">
-              <button class="btn-disabled" onclick="alert('Prevención de errores: Aún te falta cumplir el requisito indispensable de Excel Avanzado. Revisa el curso recomendado a la derecha.')">Bloqueado (Falta requisito)</button>
-            </div>
-          </article>
-        </div>
-
-        <!-- Funcionalidad IA 1: Asistente de Ruta Profesional -->
-        <aside class="card ai-panel">
-          <div class="ai-header">
-            <span class="ai-badge">IA · Ruta Profesional</span>
-            <h3>Diagnóstico de Brechas</h3>
-          </div>
-          <p>Para desbloquear <strong>12 vacantes adicionales</strong> en tu área, la IA sugiere completar:</p>
-          <div class="course-box">
-            <strong>Certificación: Excel y Power BI para Análisis</strong>
-            <span>Duración: 3 semanas · Modalidad Virtual Gratuita</span>
-          </div>
-          <!-- Control del usuario sobre la IA -->
-          <div class="ai-controls">
-            <label><input type="checkbox" checked onchange="actualizarRutaIA()"> Priorizar cursos gratuitos</label>
-            <label><input type="checkbox" checked onchange="actualizarRutaIA()"> Solo modalidad virtual</label>
-            <p id="ruta-feedback" class="feedback-text">Preferencias activas: Mostrando rutas virtuales sin costo.</p>
-          </div>
-        </aside>
-      </div>
-    </section>
-
-    <!-- ==================== PANTALLA 2: PROFESIONALES CON EXPERIENCIA ==================== -->
-    <section id="seg2" class="view" aria-labelledby="title-seg2">
-      <div class="view-header">
-        <div>
-          <span class="tag-segment">Segmento 2 · Decisión Comparativa y Privacidad</span>
-          <h2 id="title-seg2">Comparador Multicriterio y Control de Datos</h2>
-        </div>
-        <!-- Control de privacidad -->
-        <div class="privacy-box">
-          <label class="switch-label">
-            <input type="checkbox" id="privacy-toggle" checked onchange="cambiarPrivacidad()" />
-            <span id="privacy-status">🔒 Perfil visible solo a empresas donde postulo</span>
-          </label>
-        </div>
-      </div>
-
-      <div class="grid-sidebar">
-        <!-- Funcionalidad IA 2: Motor Explicable con Pesos Ajustables -->
-        <aside class="card ai-panel">
-          <div class="ai-header">
-            <span class="ai-badge">XAI · Recomendación Explicable</span>
-            <h3>Ajusta tus criterios</h3>
-          </div>
-          <p class="small-note">Modifica la importancia de cada factor para recalcular compatibilidad:</p>
-
-          <label class="slider-group">
-            <span>Remuneración: <strong id="val-sal">50%</strong></span>
-            <input type="range" min="10" max="90" value="50" oninput="recalcularXAI()" id="range-sal" />
-          </label>
-
-          <label class="slider-group">
-            <span>Modalidad / Ubicación: <strong id="val-mod">30%</strong></span>
-            <input type="range" min="10" max="90" value="30" oninput="recalcularXAI()" id="range-mod" />
-          </label>
-
-          <label class="slider-group">
-            <span>Crecimiento profesional: <strong id="val-cre">20%</strong></span>
-            <input type="range" min="10" max="90" value="20" oninput="recalcularXAI()" id="range-cre" />
-          </label>
-        </aside>
-
-        <!-- Comparador lado a lado -->
-        <div class="card table-wrapper">
-          <table class="compare-table">
-            <thead>
-              <tr>
-                <th>Criterio de Evaluación</th>
-                <th>Oferta A: Líder de Producto<br><span class="match-pill" id="match-a">Afinidad: 92%</span></th>
-                <th>Oferta B: Arquitecto Cloud<br><span class="match-pill" id="match-b">Afinidad: 85%</span></th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td><strong>Remuneración</strong></td>
-                <td>S/ 7,500 + Bono anual</td>
-                <td>S/ 8,200 fijo</td>
-              </tr>
-              <tr>
-                <td><strong>Modalidad y Ubicación</strong></td>
-                <td>Híbrido (2 días en San Isidro)</td>
-                <td>100% Remoto</td>
-              </tr>
-              <tr>
-                <td><strong>Beneficios</strong></td>
-                <td>EPS 100% + Capacitación</td>
-                <td>EPS 80% + Seguro vida</td>
-              </tr>
-              <tr>
-                <td><strong>Crecimiento</strong></td>
-                <td>Línea de carrera a Gerencia</td>
-                <td>Especialización técnica</td>
-              </tr>
-              <tr>
-                <td><strong>¿Por qué la IA lo sugiere?</strong></td>
-                <td class="xai-reason">Coincide con tu prioridad en línea de carrera y ubicación.</td>
-                <td class="xai-reason">Destaca por remuneración superior y trabajo remoto.</td>
-              </tr>
-              <tr>
-                <td><strong>Postulación (CV Maestro)</strong></td>
-                <td><button class="btn-accent" onclick="postularRapido(this, 'Líder de Producto')">Enviar CV Maestro</button></td>
-                <td><button class="btn-accent" onclick="postularRapido(this, 'Arquitecto Cloud')">Enviar CV Maestro</button></td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-
-    <!-- ==================== PANTALLA 3: RECONVERSIÓN LABORAL Y ACCESIBILIDAD ==================== -->
-    <section id="seg3" class="view" aria-labelledby="title-seg3">
-      <!-- Barra de accesibilidad inclusiva -->
-      <div class="a11y-toolbar" role="region" aria-label="Herramientas de accesibilidad">
-        <span><strong>Accesibilidad:</strong></span>
-        <button class="btn-a11y" onclick="cambiarTexto(1)">A+ Agrandar texto</button>
-        <button class="btn-a11y" onclick="cambiarTexto(-1)">A- Texto normal</button>
-        <button class="btn-a11y" onclick="toggleContraste()">◐ Alto Contraste</button>
-        <button class="btn-a11y" onclick="leerPagina()">🔊 Escuchar guía</button>
-      </div>
-
-      <!-- Stepper guiado paso a paso -->
-      <div class="stepper">
-        <div class="step-item active" id="st1">Paso 1: Mis habilidades</div>
-        <div class="step-item" id="st2">Paso 2: Sectores compatibles</div>
-        <div class="step-item" id="st3">Paso 3: Confirmar envío</div>
-      </div>
-
-      <div class="card inclusive-box">
-        <!-- Funcionalidad IA 3: Traductor de jerga y mapeo conversacional -->
-        <div class="ai-assistant-bubble">
-          <span class="ai-badge">Asistente Guiado IA</span>
-          <p id="mensaje-guia-ia">
-            Hola. Según tu experiencia previa en <strong>Atención al Cliente y Control de Caja</strong>, eres <strong>88% compatible</strong> con el puesto de <strong>Soporte Operativo Digital</strong>.
-          </p>
-        </div>
-
-        <div class="jargon-box">
-          <h3>Traducción clara de requisitos de la oferta:</h3>
-          <p>
-            La empresa solicita: <em>"Manejo de herramientas CRM y cumplimiento de KPIs"</em>.
-          </p>
-          <div class="translation-card">
-            <strong>¿Qué significa esto en palabras sencillas?</strong>
-            <ul>
-              <li><strong>CRM:</strong> Programa de computadora para anotar consultas y datos de clientes.</li>
-              <li><strong>KPIs:</strong> Metas diarias de atención (por ejemplo, responder 15 consultas al día).</li>
-            </ul>
-          </div>
-        </div>
-
-        <div class="step-controls">
-          <button class="btn-outline btn-large" onclick="moverPaso(-1)">← Paso anterior</button>
-          <button class="btn-accent btn-large" id="btn-next-step" onclick="moverPaso(1)">Continuar al siguiente paso →</button>
-        </div>
-      </div>
-    </section>
+    </div>
   </main>
 
-  <footer class="footer">
-    <p>Conecta Empleo · Prototipo UX/UI (HCI 1ASI0784) · Paleta 60% Blanco Humo / 30% Azul Marino / 10% Verde Esmeralda</p>
-  </footer>
+  <!-- CONTENEDOR PRINCIPAL DE LAS 3 INTERFACES -->
+  <div id="app-shell" class="hidden">
+
+    <!-- Cabecera común a las 3 interfaces -->
+    <header class="app-header">
+      <div class="header-left">
+        <button id="profile-btn" class="profile-circle" onclick="handleProfileClick()" title="Perfil de usuario">
+          <span id="profile-initials">AL</span>
+        </button>
+        <div class="header-divider" aria-hidden="true"></div>
+        <span id="current-role-badge" class="role-tag">Alumno</span>
+      </div>
+
+      <div class="header-center">
+        <h1 class="app-title">Red De Aprendizaje</h1>
+      </div>
+
+      <div class="header-right">
+        <!-- Botón de notificaciones (visible en Persona Curiosa) -->
+        <div id="notif-wrapper" class="notif-wrapper hidden">
+          <button class="icon-btn" onclick="toggleNotifications()" aria-label="Notificaciones">
+            🔔 <span id="notif-count" class="badge">3</span>
+          </button>
+          <div id="notif-dropdown" class="dropdown-panel hidden">
+            <h3 data-i18n="notifTitle">Notificaciones y Cambios</h3>
+            <ul id="notif-list"></ul>
+          </div>
+        </div>
+
+        <button class="btn-outline" onclick="goHome()" data-i18n="changeRole">Cambiar rol</button>
+      </div>
+    </header>
+
+    <!-- Barra de Diseño de Interacción: Búsqueda por texto o voz -->
+    <section class="search-bar-section">
+      <div class="search-box">
+        <input
+          type="text"
+          id="global-search"
+          placeholder="Buscar cursos o temas..."
+          oninput="handleSearchInput()"
+        />
+        <button type="button" class="btn-celeste" onclick="startVoiceSearch()" title="Búsqueda por voz">
+          🎤 <span data-i18n="voiceSearch">Voz</span>
+        </button>
+        <button type="button" class="btn-gray" onclick="clearSearch()" data-i18n="clearBtn">Limpiar</button>
+      </div>
+      <small class="respect-note" data-i18n="respectNote">
+        Interacción respetuosa activa: elige buscar escribiendo o usando tu voz.
+      </small>
+    </section>
+
+    <!-- Área de trabajo principal (permite dividir 70% / 30% cuando se abre el PDF en Alumno) -->
+    <div id="workspace" class="workspace">
+      <main id="main-content" class="main-content">
+
+        <!-- ================= INTERFAZ 1: ALUMNOS ================= -->
+        <section id="view-alumno" class="role-view hidden">
+          <div class="section-header">
+            <h2 data-i18n="myCourses">Mis Cursos</h2>
+            <p class="muted" data-i18n="alumnoHint">Gestiona tus avances, descarga o lee el PDF en pantalla con ayuda de la IA.</p>
+          </div>
+          <div id="alumno-courses-grid" class="cards-grid"></div>
+        </section>
+
+        <!-- ================= INTERFAZ 2: PRACTICANTES ================= -->
+        <section id="view-practicante" class="role-view hidden">
+
+          <!-- Sub-pantalla Principal del Practicante -->
+          <div id="practicante-home">
+            <div class="section-header row-between">
+              <div>
+                <h2 data-i18n="continueLearning">Continuar</h2>
+                <p class="muted" data-i18n="pracHint">Cursos en los que ya estás inscrito.</p>
+              </div>
+              <button class="btn-celeste" onclick="togglePracticanteProfile(true)" data-i18n="editProfileBtn">
+                Configurar mi Perfil
+              </button>
+            </div>
+
+            <!-- Cuadros pequeños de Continuar -->
+            <div id="prac-continue-grid" class="continue-grid"></div>
+
+            <hr class="section-line" />
+
+            <!-- Recomendaciones a su nivel -->
+            <div class="section-header">
+              <h2 data-i18n="recommendedTitle">Recomendaciones a tu nivel</h2>
+              <p id="prac-filter-summary" class="muted"></p>
+            </div>
+            <div id="prac-recommended-grid" class="cards-grid"></div>
+          </div>
+
+          <!-- Sub-pantalla de Perfil del Practicante (Dividida en 2: Izquierda Conocimientos / Derecha Info Personal) -->
+          <div id="practicante-perfil" class="hidden">
+            <div class="section-header row-between">
+              <h2 data-i18n="profileScreenTitle">Perfil del Practicante</h2>
+              <button class="btn-gray" onclick="togglePracticanteProfile(false)" data-i18n="backToCourses">
+                ← Volver a cursos
+              </button>
+            </div>
+
+            <form id="prac-profile-form" class="profile-split" onsubmit="savePracticanteProfile(event)">
+              <!-- Columna Izquierda: Conocimientos, Dominios y Horas -->
+              <div class="profile-col">
+                <h3 data-i18n="knowledgeCol">Conocimientos y Estudio</h3>
+
+                <label for="prac-level" data-i18n="knowledgeLevel">Nivel de conocimientos:</label>
+                <select id="prac-level">
+                  <option value="basico">Básico (Principiante)</option>
+                  <option value="intermedio" selected>Intermedio (Practicante)</option>
+                  <option value="avanzado">Avanzado (Especialista)</option>
+                </select>
+
+                <label data-i18n="domainsLabel">Dominios de tema:</label>
+                <div class="checkbox-group">
+                  <label><input type="checkbox" name="domain" value="web" checked /> Desarrollo Web</label>
+                  <label><input type="checkbox" name="domain" value="datos" checked /> Bases de Datos</label>
+                  <label><input type="checkbox" name="domain" value="ux" /> Diseño UX / UI</label>
+                  <label><input type="checkbox" name="domain" value="redes" /> Redes y Seguridad</label>
+                </div>
+
+                <label for="prac-hours" data-i18n="studyHours">Horas disponibles de estudio por semana:</label>
+                <input type="number" id="prac-hours" min="1" max="40" value="6" required />
+              </div>
+
+              <!-- Columna Derecha: Información Personal -->
+              <div class="profile-col">
+                <h3 data-i18n="personalInfoCol">Información Personal</h3>
+
+                <label for="prac-name" data-i18n="fullName">Nombre completo:</label>
+                <input type="text" id="prac-name" value="Carlos Mendoza" required />
+
+                <label for="prac-email" data-i18n="emailLabel">Correo electrónico:</label>
+                <input type="email" id="prac-email" value="carlos.practicante@universidad.edu" required />
+
+                <label for="prac-career" data-i18n="careerLabel">Carrera / Especialidad:</label>
+                <input type="text" id="prac-career" value="Ingeniería de Software" required />
+
+                <button type="submit" class="btn-celeste full-width" data-i18n="saveProfileBtn">
+                  Guardar perfil y actualizar recomendaciones
+                </button>
+              </div>
+            </form>
+          </div>
+        </section>
+
+        <!-- ================= INTERFAZ 3: PERSONA CURIOSA ================= -->
+        <section id="view-curioso" class="role-view hidden">
+          <div class="section-header">
+            <h2 data-i18n="exploreCourses">Explora Cursos Libres</h2>
+            <p class="muted" data-i18n="curiosoHint">Descubre temas interesantes, revisa videos en YouTube y consulta a nuestra IA.</p>
+          </div>
+
+          <div id="curioso-courses-grid" class="cards-grid"></div>
+
+          <!-- IA debajo de los cursos para consultar dudas -->
+          <section class="curioso-ai-box">
+            <h3>🤖 <span data-i18n="curiosoAiTitle">Asistente IA de Dudas sobre Cursos</span></h3>
+            <div id="curioso-ai-messages" class="ai-messages">
+              <div class="ai-msg bot" data-i18n="curiosoAiWelcome">
+                ¡Hola! Soy la IA de Red De Aprendizaje. Pregúntame sobre duración, requisitos o temas de cualquier curso.
+              </div>
+            </div>
+            <div class="ai-input-row">
+              <input type="text" id="curioso-ai-input" placeholder="Ej: ¿Qué curso me recomiendas para empezar?" />
+              <button class="btn-celeste" onclick="askCuriosoAI()" data-i18n="askBtn">Consultar</button>
+            </div>
+          </section>
+        </section>
+
+      </main>
+
+      <!-- VISOR LATERAL DE PDF (OCUPA EL 30% A LA DERECHA EN ALUMNO) -->
+      <aside id="pdf-panel" class="pdf-panel hidden" aria-label="Visor de PDF">
+        <div class="pdf-header">
+          <h3 id="pdf-title">Documento PDF</h3>
+          <button class="btn-mini" onclick="closePdfViewer()" title="Cerrar visor">✕</button>
+        </div>
+
+        <div class="pdf-actions-bar">
+          <button class="btn-celeste btn-sm" onclick="listenCurrentPdf()">🔊 <span data-i18n="listenBtn">Escuchar</span></button>
+          <button class="btn-gray btn-sm" onclick="downloadCurrentPdf()">⬇ <span data-i18n="downloadBtn">Descargar PDF</span></button>
+        </div>
+
+        <div class="pdf-body">
+          <p class="pdf-topic-label"><strong data-i18n="topicLabel">Tema:</strong> <span id="pdf-topic"></span></p>
+          <div id="pdf-content" class="pdf-text"></div>
+        </div>
+
+        <!-- IA integrada dentro del PDF -->
+        <div class="pdf-ai-box">
+          <h4>🤖 <span data-i18n="pdfAiTitle">IA del Documento</span></h4>
+          <div class="pdf-ai-quick">
+            <button class="btn-outline btn-sm" onclick="runPdfAI('resumen')" data-i18n="aiSummaryBtn">Resumir PDF</button>
+            <button class="btn-outline btn-sm" onclick="runPdfAI('preguntas')" data-i18n="aiQuestionsBtn">Preguntas clave</button>
+          </div>
+          <div class="ai-input-row">
+            <input type="text" id="pdf-ai-input" placeholder="Pregunta sobre este PDF..." />
+            <button class="btn-celeste btn-sm" onclick="runPdfAI('custom')">→</button>
+          </div>
+          <div id="pdf-ai-output" class="pdf-ai-output"></div>
+        </div>
+      </aside>
+    </div>
+
+    <!-- REGISTRO INFERIOR DE ACCIONES DEL USUARIO (Fuera del PDF y de los cuadros de curso) -->
+    <footer class="activity-footer">
+      <div class="activity-header">
+        <strong data-i18n="activityLogTitle">Registro de acciones y avisos del sistema</strong>
+        <button class="btn-mini" onclick="clearActivityLog()" data-i18n="clearLog">Limpiar historial</button>
+      </div>
+      <ul id="activity-log-list" class="activity-list"></ul>
+    </footer>
+  </div>
+
+  <!-- MODAL DE EJEMPLOS (PDFs y Videos Reseñas para Practicante) -->
+  <div id="modal-ejemplos" class="modal-overlay hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="modal-ejemplos-title">Ejemplos del curso</h3>
+        <button class="btn-mini" onclick="closeEjemplosModal()">✕</button>
+      </div>
+      <div id="modal-ejemplos-body" class="modal-body"></div>
+    </div>
+  </div>
 
   <script src="script.js"></script>
 </body>
